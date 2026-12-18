@@ -1,12 +1,11 @@
-# Compila le app e le pubblica insieme su GitHub Pages a ogni push su master che le tocca.
-# Luna resta alla radice del sito, Garage va in /garage/, Vero? in /vero/ e Spunta in /spunta/.
-# Una volta: Settings → Pages → Source: "GitHub Actions".
-name: App su GitHub Pages
+# Le app (Luna, Garage, Vero?, Spunta) si sono spostate nella repo BarrXVII/Apps.
+# Qui restano solo pagine che rimandano ai nuovi indirizzi, così i vecchi link funzionano ancora.
+name: Rimandi alle app spostate
 
 on:
   push:
     branches: [master]
-    paths: ['luna/**', 'garage/**', 'vero/**', 'spunta/**', '.github/workflows/pages.yml']
+    paths: ['app-spostate/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,40 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            luna/package-lock.json
-            garage/package-lock.json
-            vero/package-lock.json
-            spunta/package-lock.json
-      - name: Luna
-        working-directory: luna
-        run: npm ci && npm test && npm run build
-      - name: Garage
-        working-directory: garage
-        run: npm ci && npm test && npm run build
-      - name: Vero
-        working-directory: vero
-        run: npm ci && npm test && npm run build
-      - name: Spunta
-        working-directory: spunta
-        run: npm ci && npm test && npm run build
-      - name: Unisci le app in un solo sito
-        run: |
-          mkdir -p site
-          cp -r luna/dist/. site/
-          mkdir -p site/garage
-          cp -r garage/dist/. site/garage/
-          mkdir -p site/vero
-          cp -r vero/dist/. site/vero/
-          mkdir -p site/spunta
-          cp -r spunta/dist/. site/spunta/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: app-spostate
 
   deploy:
     needs: build
