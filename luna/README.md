@@ -9,6 +9,10 @@ npm test         # test della logica del ciclo
 npm run build    # build di produzione in dist/
 ```
 
+## Dove usarla
+- **Sul telefono (PWA)**: GitHub Pages, tramite `.github/workflows/luna-pages.yml`. La prima volta serve attivare *Settings → Pages → Source: GitHub Actions*. Poi ogni push su `master` che tocca `luna/` la ripubblica. L'app installata scarica la nuova versione alla prima apertura con internet, e i dati restano sul dispositivo.
+- **Su claude.ai (artifact)**: stesso codice. Lì i dati vanno nello spazio privato dell'utente su claude.ai, e `confirm()`, i download e il service worker sono sostituiti dalle versioni compatibili.
+
 ## Funzioni
 - **Onboarding** con 3 domande, poi subito alla home
 - **Oggi**: anello del ciclo, settimana, bento con prossimo ciclo, finestra fertile, affidabilità della previsione e ciclo medio; spiegazione di ogni fase; avviso "nei prossimi giorni potresti notare…"

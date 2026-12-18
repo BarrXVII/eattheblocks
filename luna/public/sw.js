@@ -1,5 +1,5 @@
 // Service worker minimale: cache dell'app per l'uso offline. Nessun dato utente passa da qui.
-const CACHE = 'luna-v1';
+const CACHE = 'luna-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html'])));
   self.skipWaiting();
