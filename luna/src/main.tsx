@@ -5,12 +5,21 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/plus-jakarta-sans';
 import './styles.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+import { claudeHost } from './lib/platform';
+import type { UiState } from './App';
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+const start = (initial: UiState = {}) =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App initial={initial} />
+    </StrictMode>
+  );
+
+const hot = claudeHost()?.hot;
+if (hot?.ready) hot.ready(start);
+else start(hot?.data ?? {});
+
+// Service worker solo nella versione installabile (dentro claude.ai non è permesso).
+if (!claudeHost() && 'serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getAllLogs, getSettings } from './lib/db';
+import { getAllLogs, getSettings, initStorage } from './lib/db';
+import { claudeHost } from './lib/platform';
 import type { DayLog, Settings } from './lib/types';
 import { cycleStats } from './lib/cycle';
 import { findInsights } from './lib/insights';
@@ -22,11 +23,22 @@ const TABS: { id: Tab; label: string; Icon: () => React.ReactElement }[] = [
   { id: 'settings', label: 'Profilo', Icon: IconProfile },
 ];
 
-export default function App() {
+export interface UiState {
+  tab?: Tab;
+  editing?: ISODate | null;
+}
+
+export default function App({ initial = {} }: { initial?: UiState }) {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [logs, setLogs] = useState<DayLog[]>([]);
-  const [tab, setTab] = useState<Tab>('home');
-  const [editing, setEditing] = useState<ISODate | null>(null);
+  const [tab, setTab] = useState<Tab>(initial.tab ?? 'home');
+  const [editing, setEditing] = useState<ISODate | null>(initial.editing ?? null);
+  const [storageReady, setStorageReady] = useState(false);
+
+  // Su claude.ai, un aggiornamento della pagina ripristina scheda e giorno aperti.
+  useEffect(() => {
+    claudeHost()?.hot?.snapshot?.(() => ({ tab, editing }));
+  }, [tab, editing]);
   const [banners, setBanners] = useState<DueReminder[]>([]);
 
   const reload = useCallback(async () => {
@@ -36,7 +48,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    reload();
+    initStorage().then(() => {
+      setStorageReady(true);
+      reload();
+    });
   }, [reload]);
 
   const stats = useMemo(() => (settings ? cycleStats(logs, settings) : null), [logs, settings]);
@@ -65,7 +80,7 @@ export default function App() {
     };
   }, [settings, stats, logMap]);
 
-  if (!settings || !stats) return <div className="splash"><div className="logo-mark big"><span /></div></div>;
+  if (!storageReady || !settings || !stats) return <div className="splash"><div className="logo-mark big"><span /></div></div>;
 
   return (
     <>

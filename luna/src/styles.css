@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .logo-mark.big { width: 96px; height: 96px; margin: 0 auto; }
 
 .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100dvh; }
-.content { padding: 22px 18px calc(120px + env(safe-area-inset-bottom)); animation: enter .35s ease-out; }
+.content { padding: calc(22px + env(safe-area-inset-top)) 18px calc(120px + env(safe-area-inset-bottom)); animation: enter .35s ease-out; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
 
 .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -87,7 +87,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .month-nav { display: flex; gap: 8px; }
 
 /* Onboarding */
-.onboarding { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; padding: 32px 24px; min-height: 100dvh; display: flex; flex-direction: column; }
+.onboarding { position: relative; z-index: 1; max-width: 440px; margin: 0 auto; padding: calc(32px + env(safe-area-inset-top)) 24px calc(32px + env(safe-area-inset-bottom)); min-height: 100dvh; display: flex; flex-direction: column; }
 .ob-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 32px; }
 .ob-dots span { width: 10px; height: 10px; border-radius: 999px; background: var(--line); transition: width .3s, background .3s; }
 .ob-dots span.on { background: var(--accent); width: 28px; }
@@ -289,3 +289,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 16px; borde
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Finestra di conferma */
+.center-modal { align-items: center; padding: 20px; }
+.dialog { background: var(--card); border-radius: var(--r-xl); padding: 22px; max-width: 380px; width: 100%; box-shadow: var(--shadow); animation: enter .2s; }
+.dialog p { margin: 0 0 16px; font-weight: 600; font-size: 16px; }
+.dialog-actions { display: flex; gap: 10px; }
+.dialog-actions .btn { margin: 0; }
+.btn.danger-solid { background: #d64545; border-color: #d64545; color: #fff; }

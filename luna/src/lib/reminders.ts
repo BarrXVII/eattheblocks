@@ -1,6 +1,7 @@
 // Promemoria locali. Una PWA può mostrare notifiche solo quando il browser la esegue:
 // per avvisi garantiti c'è l'export nel calendario (ics.ts).
 import { addDays, today } from './dates';
+import { isArtifact } from './platform';
 import { infoForDate, type CycleStats } from './cycle';
 import type { DayLog, Settings } from './types';
 
@@ -11,12 +12,13 @@ export interface DueReminder {
 }
 
 const FIRED_KEY = 'luna-fired-reminders';
+const firedMem: Record<string, true> = {};
 
 function fired(): Record<string, true> {
   try {
-    return JSON.parse(localStorage.getItem(FIRED_KEY) ?? '{}');
+    return { ...JSON.parse(localStorage.getItem(FIRED_KEY) ?? '{}'), ...firedMem };
   } catch {
-    return {};
+    return firedMem;
   }
 }
 
@@ -47,23 +49,31 @@ export function dueReminders(s: Settings, st: CycleStats, logMap: Map<string, Da
 }
 
 export function markFired(key: string) {
-  const f = fired();
-  f[key] = true;
-  localStorage.setItem(FIRED_KEY, JSON.stringify(f));
+  firedMem[key] = true;
+  try {
+    localStorage.setItem(FIRED_KEY, JSON.stringify(fired()));
+  } catch {
+    /* non disponibile */
+  }
 }
 
 export function notificationsSupported() {
+  if (isArtifact()) return false;
   return 'Notification' in window && 'serviceWorker' in navigator;
 }
 
 export async function askPermission(): Promise<NotificationPermission> {
   if (!('Notification' in window)) return 'denied';
-  return Notification.requestPermission();
+  try {
+    return await Notification.requestPermission();
+  } catch {
+    return 'denied';
+  }
 }
 
 /** Mostra una notifica di sistema se permessa; altrimenti ritorna false (l'app mostra un banner). */
 export async function notify(d: DueReminder): Promise<boolean> {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  if (isArtifact() || !('Notification' in window) || Notification.permission !== 'granted') return false;
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) await reg.showNotification(d.title, { body: d.body, icon: './icon.svg', tag: d.key });

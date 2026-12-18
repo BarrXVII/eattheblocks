@@ -1,21 +1,15 @@
 import { useRef, useState } from 'react';
 import Stepper from '../components/Stepper';
 import { IconBell, IconLock } from '../components/Icons';
-import { exportBackup, importBackup, saveSettings, wipeAll } from '../lib/db';
+import { exportBackup, importBackup, saveSettings, storageKind, wipeAll } from '../lib/db';
+import { saveFile } from '../lib/download';
+import { confirmDialog } from '../components/Confirm';
 import type { Reminders, Settings } from '../lib/types';
 import { today } from '../lib/dates';
 import { DISCLAIMER } from '../lib/phases';
 import { askPermission, notificationsSupported } from '../lib/reminders';
 import { buildICS } from '../lib/ics';
 import type { CycleStats } from '../lib/cycle';
-
-function download(name: string, content: string, type: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([content], { type }));
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
 
 function Toggle({ on, onChange, label, sub }: { on: boolean; onChange: (v: boolean) => void; label: string; sub?: string }) {
   return (
@@ -46,14 +40,14 @@ export default function SettingsScreen({ settings, stats, onChange }: { settings
   }
 
   async function doExport() {
-    download(`luna-backup-${today()}.json`, JSON.stringify(await exportBackup(), null, 2), 'application/json');
-    setMsg('Backup scaricato ✓');
+    const ok = await saveFile(`luna-backup-${today()}.json`, JSON.stringify(await exportBackup(), null, 2), 'application/json');
+    setMsg(ok ? 'Backup salvato ✓' : 'Salvataggio non riuscito o annullato');
   }
 
   async function doImport(file: File) {
     try {
       const json = JSON.parse(await file.text());
-      if (!confirm('Importare il backup? I dati attuali verranno sostituiti.')) return;
+      if (!(await confirmDialog('Importare il backup? I dati attuali verranno sostituiti.', 'Importa'))) return;
       await importBackup(json);
       setMsg('Backup importato ✓');
       onChange();
@@ -63,9 +57,13 @@ export default function SettingsScreen({ settings, stats, onChange }: { settings
   }
 
   async function doWipe() {
-    if (!confirm("Cancellare TUTTI i dati di Luna da questo dispositivo? L'operazione non si può annullare.")) return;
+    if (!(await confirmDialog("Cancellare TUTTI i dati di Luna? L'operazione non si può annullare.", 'Cancella tutto', true))) return;
     await wipeAll();
-    localStorage.clear();
+    try {
+      localStorage.clear();
+    } catch {
+      /* non disponibile */
+    }
     onChange();
   }
 
@@ -119,9 +117,9 @@ export default function SettingsScreen({ settings, stats, onChange }: { settings
         </div>
         <button
           className="btn"
-          onClick={() => {
-            download('luna-promemoria.ics', buildICS(settings, stats), 'text/calendar');
-            setMsg('File calendario scaricato: aprilo per aggiungere gli eventi ✓');
+          onClick={async () => {
+            const ok = await saveFile('luna-promemoria.ics', buildICS(settings, stats), 'text/calendar');
+            setMsg(ok ? 'File calendario salvato: aprilo per aggiungere gli eventi ✓' : 'Salvataggio non riuscito o annullato');
           }}
         >
           📅 Aggiungi al calendario
@@ -133,7 +131,13 @@ export default function SettingsScreen({ settings, stats, onChange }: { settings
 
       <div className="card">
         <h3 className="with-icon"><IconLock /> Privacy e dati</h3>
-        <p className="muted small">Tutto è salvato solo su questo dispositivo. Nessun server, account, pubblicità o tracciamento. Anche i font sono inclusi nell'app.</p>
+        <p className="muted small">
+          {storageKind() === 'claude'
+            ? "Stai usando Luna su claude.ai: i tuoi dati sono salvati nel tuo spazio privato su claude.ai, che nessun altro può leggere, nemmeno chi ha accesso a questa pagina. Nessuna pubblicità né tracciamento."
+            : storageKind() === 'memory'
+              ? 'Attenzione: questo browser non permette di salvare i dati, che si perderanno alla chiusura. Esporta un backup.'
+              : "Tutto è salvato solo su questo dispositivo. Nessun server, account, pubblicità o tracciamento. Anche i font sono inclusi nell'app."}
+        </p>
         <button className="btn" onClick={doExport}>⬇️ Esporta backup</button>
         <button className="btn" onClick={() => fileRef.current?.click()}>⬆️ Importa backup</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && doImport(e.target.files[0])} />
