@@ -32,8 +32,8 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
 
       {step === 0 && (
         <section className="ob-step">
-          <div className="ob-moon">🌙</div>
-          <h1>Ciao, sono Luna</h1>
+          <div className="logo-mark big"><span /></div>
+          <h1 className="display">Ciao, sono Luna</h1>
           <p>Ti aiuto a capire il tuo ciclo, una fase alla volta.</p>
           <div className="privacy-card">
             <strong>🔒 I tuoi dati restano qui.</strong>
@@ -45,7 +45,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
 
       {step === 1 && (
         <section className="ob-step">
-          <h2>Quando è iniziato il tuo ultimo ciclo?</h2>
+          <h2 className="display">Quando è iniziato il tuo ultimo ciclo?</h2>
           <p className="muted">Il primo giorno di flusso vero, non lo spotting.</p>
           <input
             type="date"
@@ -67,7 +67,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
 
       {step === 2 && (
         <section className="ob-step">
-          <h2>Quanto dura di solito il tuo ciclo?</h2>
+          <h2 className="display">Quanto dura di solito il tuo ciclo?</h2>
           <p className="muted">Dal primo giorno di un ciclo al primo del successivo. In media sono 28 giorni, ma da 21 a 35 è normale.</p>
           <Stepper value={cycleLength} min={15} max={60} unit="giorni" onChange={setCycleLength} />
           <button className="btn primary" onClick={() => setStep(3)}>Avanti</button>
@@ -76,7 +76,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
 
       {step === 3 && (
         <section className="ob-step">
-          <h2>E le mestruazioni quanto durano?</h2>
+          <h2 className="display">E le mestruazioni quanto durano?</h2>
           <p className="muted">Di solito da 3 a 7 giorni.</p>
           <Stepper value={periodLength} min={1} max={12} unit="giorni" onChange={setPeriodLength} />
           <p className="muted small">Non sei sicura? Va bene così: Luna imparerà dai tuoi dati.</p>

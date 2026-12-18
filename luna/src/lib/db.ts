@@ -18,7 +18,7 @@ function db() {
 
 export async function getSettings(): Promise<Settings> {
   const s = await (await db()).get('kv', 'settings');
-  return { ...DEFAULT_SETTINGS, ...(s ?? {}) };
+  return { ...DEFAULT_SETTINGS, ...(s ?? {}), reminders: { ...DEFAULT_SETTINGS.reminders, ...(s?.reminders ?? {}) } };
 }
 
 export async function saveSettings(s: Settings) {

@@ -6,7 +6,7 @@ export default function PhaseCard({ phase }: { phase: Phase }) {
   const [open, setOpen] = useState(false);
   const p = PHASES[phase];
   return (
-    <div className="card phase-card" style={{ borderLeftColor: p.color }}>
+    <div className="card phase-card" style={{ ["--phase-color" as string]: p.color }}>
       <button className="phase-head" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="phase-emoji">{p.emoji}</span>
         <span>

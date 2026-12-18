@@ -1,18 +1,14 @@
-import { isFertileDay, phaseForDay } from '../lib/cycle';
+import { phaseForDay, type Phase } from '../lib/cycle';
 import { PHASES } from '../lib/phases';
 
-const SIZE = 300;
-const R = 120;
-const STROKE = 22;
+const SIZE = 320;
+const C = SIZE / 2;
+const R = 128;
+const STROKE = 26;
 
 function polar(angleDeg: number, r = R) {
   const a = ((angleDeg - 90) * Math.PI) / 180;
-  return { x: SIZE / 2 + r * Math.cos(a), y: SIZE / 2 + r * Math.sin(a) };
-}
-
-function center(angleDeg: number, r = R) {
-  const { x, y } = polar(angleDeg, r);
-  return { cx: x, cy: y };
+  return { x: C + r * Math.cos(a), y: C + r * Math.sin(a) };
 }
 
 function arc(start: number, end: number, r = R) {
@@ -22,50 +18,89 @@ function arc(start: number, end: number, r = R) {
   return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
 }
 
+/** Anello del ciclo: un arco arrotondato per fase, la finestra fertile all'esterno e il giorno corrente. */
 export default function CycleRing(props: {
   cycleLength: number;
   periodLength: number;
-  /** Giorno da evidenziare (1-based), oppure null se non ci sono dati. */
+  ovulationDay: number;
   day: number | null;
   children?: React.ReactNode;
 }) {
-  const { cycleLength, periodLength, day } = props;
+  const { cycleLength, periodLength, ovulationDay, day } = props;
   const per = 360 / cycleLength;
-  const gap = Math.min(1.2, per * 0.15);
-  const markerDay = day ? Math.min(day, cycleLength) : null;
+  const p = { ovulationDay, periodLength };
+
+  // Raggruppa i giorni consecutivi della stessa fase.
+  const segs: { phase: Phase; from: number; to: number }[] = [];
+  for (let d = 1; d <= cycleLength; d++) {
+    const ph = phaseForDay(d, p);
+    const last = segs[segs.length - 1];
+    if (last && last.phase === ph) last.to = d;
+    else segs.push({ phase: ph, from: d, to: d });
+  }
+  // Gap tra gli archi: compensa il cappuccio arrotondato.
+  const capDeg = ((STROKE / 2) / (2 * Math.PI * R)) * 360;
+  const gapDeg = capDeg + 2.5;
+  const marker = day ? Math.min(day, cycleLength) : null;
+  const fertileFrom = Math.max(1, ovulationDay - 5);
+  const fertileTo = Math.min(cycleLength, ovulationDay + 1);
 
   return (
     <div className="ring-wrap">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="ring" role="img" aria-label="Anello del ciclo">
-        {Array.from({ length: cycleLength }, (_, i) => {
-          const d = i + 1;
-          const phase = phaseForDay(d, cycleLength, periodLength);
-          const past = markerDay !== null && d <= markerDay;
+        <defs>
+          <radialGradient id="ringDisc" cx="40%" cy="35%" r="70%">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#fdeeea" />
+          </radialGradient>
+        </defs>
+        <circle cx={C} cy={C} r={R - STROKE / 2 - 10} fill="url(#ringDisc)" className="ring-disc" />
+        {segs.map((s) => {
+          const a0 = (s.from - 1) * per + gapDeg / 2;
+          const a1 = s.to * per - gapDeg / 2;
+          if (a1 <= a0) return null;
           return (
             <path
-              key={d}
-              d={arc(i * per + gap / 2, (i + 1) * per - gap / 2)}
-              stroke={PHASES[phase].color}
+              key={s.phase + s.from}
+              d={arc(a0, a1)}
+              stroke={PHASES[s.phase].color}
               strokeWidth={STROKE}
+              strokeLinecap="round"
               fill="none"
-              opacity={markerDay === null || past ? 1 : 0.45}
             />
           );
         })}
-        {Array.from({ length: cycleLength }, (_, i) =>
-          isFertileDay(i + 1, cycleLength, periodLength) ? (
-            <circle key={`f${i}`} {...center((i + 0.5) * per, R + STROKE)} r={3} fill="var(--c-fertile)" />
-          ) : null
-        )}
-        {markerDay !== null && (
-          <circle
-            {...center((markerDay - 0.5) * per)}
-            r={STROKE / 2 + 5}
-            fill="#fff"
-            stroke="var(--ink)"
-            strokeWidth={3}
+        {/* Avanzamento: oscura leggermente i giorni futuri */}
+        {marker !== null && marker < cycleLength && (
+          <path
+            d={arc(marker * per, 360 - 0.01)}
+            stroke="var(--bg)"
+            strokeOpacity={0.5}
+            strokeWidth={STROKE + 2}
+            fill="none"
           />
         )}
+        <path
+          d={arc((fertileFrom - 1) * per + 2, fertileTo * per - 2, R + STROKE / 2 + 12)}
+          stroke="var(--c-fertile)"
+          strokeWidth={5}
+          strokeLinecap="round"
+          fill="none"
+        />
+        {(() => {
+          const o = polar((ovulationDay - 0.5) * per, R + STROKE / 2 + 12);
+          return <circle cx={o.x} cy={o.y} r={7} fill="var(--c-fertile)" stroke="var(--bg)" strokeWidth={3} />;
+        })()}
+        {marker !== null &&
+          (() => {
+            const m = polar((marker - 0.5) * per);
+            return (
+              <g className="ring-knob">
+                <circle cx={m.x} cy={m.y} r={STROKE / 2 + 7} fill="var(--ink)" />
+                <circle cx={m.x} cy={m.y} r={STROKE / 2 - 1} fill="#fff" />
+              </g>
+            );
+          })()}
       </svg>
       <div className="ring-center">{props.children}</div>
     </div>

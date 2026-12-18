@@ -9,16 +9,15 @@ npm test         # test della logica del ciclo
 npm run build    # build di produzione in dist/
 ```
 
-## Step 1 (fatto)
-- Onboarding con 3 domande: ultimo ciclo, durata del ciclo, durata delle mestruazioni
-- Home con anello del ciclo, striscia settimanale e previsione del prossimo ciclo (± variabilità)
-- Spiegazione di ogni fase (cosa succede nel corpo, cosa potresti notare, consigli)
-- Annotazione giornaliera: flusso, umore, sintomi, perdite, rapporti, pillola, test LH, note
-- Impostazioni: export/import del backup in JSON e cancellazione di tutti i dati
-
-## Prossimi step
-Calendario, statistiche e grafici, previsioni più intelligenti, correlazioni dei sintomi, promemoria.
+## Funzioni
+- **Onboarding** con 3 domande, poi subito alla home
+- **Oggi**: anello del ciclo, settimana, bento con prossimo ciclo, finestra fertile, affidabilità della previsione e ciclo medio; spiegazione di ogni fase; avviso "nei prossimi giorni potresti notare…"
+- **Calendario**: mestruazioni registrate, previste, finestra fertile e ovulazione; dettaglio del giorno
+- **Analisi**: grafico della durata dei cicli (anche come tabella), regolarità, fase luteale, schemi dei sintomi, sintomi più frequenti per fase
+- **Previsioni intelligenti**: media pesata sui cicli recenti, cicli anomali esclusi, durata delle mestruazioni imparata dai dati, ovulazione ricavata dai test LH positivi, affidabilità alta/media/bassa e gestione dei cicli irregolari
+- **Promemoria**: ciclo in arrivo, finestra fertile e pillola, come notifiche (quando il browser le consente) o banner nell'app, più l'export `.ics` per il calendario del telefono, il metodo più affidabile
+- **Privacy**: dati solo in IndexedDB, font inclusi nell'app (nessun CDN), backup JSON e cancellazione totale
 
 ## Screenshot
 
-![Home](screenshots/home.png) ![Annota](screenshots/annota.png)
+![Oggi](screenshots/home.png) ![Calendario](screenshots/calendario.png) ![Analisi](screenshots/analisi.png) ![Annota](screenshots/annota.png)
