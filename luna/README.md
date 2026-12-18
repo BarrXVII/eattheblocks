@@ -18,3 +18,7 @@ npm run build    # build di produzione in dist/
 
 ## Prossimi step
 Calendario, statistiche e grafici, previsioni più intelligenti, correlazioni dei sintomi, promemoria.
+
+## Screenshot
+
+![Home](screenshots/home.png) ![Annota](screenshots/annota.png)
